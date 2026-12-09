@@ -1,49 +1,59 @@
 #include "../include/Biblioteca.hpp"
+#include <stdexcept>
 
 bool Biblioteca::cadastrarMusica(const Musica& m) {
-    // insert() no std::set retorna um std::pair. 
-    // O .second é 'true' se foi inserido e 'false' se já existia.
     auto resultado = acervo.insert(m);
-    return resultado.second; 
+    return resultado.second;
 }
 
 bool Biblioteca::existeMusica(const Musica& m) const {
-    // find() retorna acervo.end() se não encontrar o elemento
     return acervo.find(m) != acervo.end();
 }
 
-std::set<Musica> Biblioteca::getAcervo() const {
+const std::set<Musica>& Biblioteca::getAcervo() const {
     return acervo;
 }
-// Novos métodos da Etapa 2
-bool Biblioteca::criarPlaylist(std::string nome) {
-    // Tenta encontrar se já existe
-    if (playlists.find(nome) != playlists.end()) {
-        return false; // Já existe uma com este nome
-    }
-    // Cria e insere no std::map
-    playlists[nome] = Playlist(nome);
-    return true;
+
+const std::map<std::string, Playlist>& Biblioteca::getPlaylists() const {
+    return playlists;
 }
 
-bool Biblioteca::adicionarMusicaNaPlaylist(std::string nomePlaylist, const Musica& m) {
-    // Primeiro, a música tem de existir no acervo geral
-    if (!existeMusica(m)) {
-        return false;
+void Biblioteca::criarPlaylist(const std::string& nome) {
+    if (nome.empty()) {
+        throw std::invalid_argument("O nome da playlist nao pode ser vazio.");
     }
-    
-    // Verifica se a playlist existe
+    if (playlists.find(nome) != playlists.end()) {
+        throw std::invalid_argument("Ja existe uma playlist com o nome: " + nome);
+    }
+    playlists[nome] = Playlist(nome);
+}
+
+void Biblioteca::adicionarMusicaNaPlaylist(const std::string& nomePlaylist, const Musica& m) {
+    if (!existeMusica(m)) {
+        throw std::invalid_argument("Musica nao encontrada na biblioteca: " + m.getTitulo());
+    }
     auto it = playlists.find(nomePlaylist);
     if (it == playlists.end()) {
-        return false;
+        throw std::invalid_argument("Playlist nao encontrada: " + nomePlaylist);
     }
-
-    // Adiciona à playlist
     it->second.adicionarMusica(m);
-    return true;
 }
 
-Playlist* Biblioteca::buscarPlaylist(std::string nome) {
+void Biblioteca::adicionarMusicaNaPlaylistPorChave(const std::string& nomePlaylist, const std::string& titulo, const std::string& artista) {
+    auto itPl = playlists.find(nomePlaylist);
+    if (itPl == playlists.end()) {
+        throw std::invalid_argument("Playlist nao encontrada: " + nomePlaylist);
+    }
+    for (const Musica& m : acervo) {
+        if (m.getTitulo() == titulo && m.getArtista() == artista) {
+            itPl->second.adicionarMusica(m);
+            return;
+        }
+    }
+    throw std::invalid_argument("Musica referenciada nao encontrada no acervo: " + titulo);
+}
+
+Playlist* Biblioteca::buscarPlaylist(const std::string& nome) {
     auto it = playlists.find(nome);
     if (it != playlists.end()) {
         return &(it->second);

@@ -13,15 +13,15 @@ private:
     std::map<std::string, Playlist> playlists;
 
 public:
-    // Métodos da Etapa 1
     bool cadastrarMusica(const Musica& m);
     bool existeMusica(const Musica& m) const;
-    std::set<Musica> getAcervo() const;
+    const std::set<Musica>& getAcervo() const;
+    const std::map<std::string, Playlist>& getPlaylists() const;
 
-    // Novos métodos da Etapa 2
-    bool criarPlaylist(std::string nome);
-    bool adicionarMusicaNaPlaylist(std::string nomePlaylist, const Musica& m);
-    Playlist* buscarPlaylist(std::string nome);
+    void criarPlaylist(const std::string& nome);
+    void adicionarMusicaNaPlaylist(const std::string& nomePlaylist, const Musica& m);
+    void adicionarMusicaNaPlaylistPorChave(const std::string& nomePlaylist, const std::string& titulo, const std::string& artista);
+    Playlist* buscarPlaylist(const std::string& nome);
 };
 
 #endif
